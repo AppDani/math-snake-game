@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>נחשבון</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="stage">
+    <div id="game"></div>
+
+    <!-- Top bar: pause, exercise with speaker, progress -->
+    <div id="hud">
+      <button id="pause" class="icon-btn" aria-label="השהיה">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="5" height="16" rx="2"/><rect x="13.5" y="4" width="5" height="16" rx="2"/></svg>
+      </button>
+      <div id="exercise-bar">
+        <button id="speaker" aria-label="השמעה חוזרת של התרגיל">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+        <div id="exercise" dir="ltr"></div>
+      </div>
+      <div id="progress">
+        <div id="progress-label"></div>
+        <div id="progress-dots"></div>
+      </div>
+    </div>
+
+    <div id="flash" class="flash" aria-live="polite"></div>
+
+    <!-- Boost: speeds up for a few seconds, costs one segment -->
+    <button id="boost" aria-label="האצה">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>
+      <span>האצה</span>
+    </button>
+
+    <!-- Prof. Turtle with a hint bubble -->
+    <div id="turtle">
+      <div id="hint-bubble"></div>
+      <img src="assets/characters/turtle.webp" alt="פרופ׳ צב" />
+    </div>
+
+    <!-- Home: the child's snake swims behind this layer (TitleScene) -->
+    <div id="start" class="overlay">
+      <div class="home-title">
+        <h1>נחשבון</h1>
+        <button type="button" id="who-btn"><span id="hello"></span><span id="who-label">מי משחק?</span></button>
+      </div>
+
+      <section class="wardrobe" aria-label="ארון הנחש">
+        <div class="wardrobe-top">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab" role="tab" data-tab="color">צבע</button>
+            <button type="button" class="tab" role="tab" data-tab="pattern">דוגמה</button>
+            <button type="button" class="tab" role="tab" data-tab="hat">כובע</button>
+          </div>
+          <div class="wallet" aria-label="כוכבים לקניות"><span class="star">★</span><span id="star-balance">0</span></div>
+        </div>
+        <div id="item-grid"></div>
+        <div id="buy-bar" aria-live="polite"></div>
+      </section>
+
+      <div class="home-play">
+        <button id="play-btn">שחקו</button>
+        <p>מזיזים את הנחש עם האצבע, העכבר או החצים</p>
+      </div>
+
+      <div class="home-corner">
+        <button id="parents-btn" class="pill-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="3" fill="currentColor"/></svg>הורים</button>
+        <label class="calm"><input type="checkbox" id="calm" role="switch" /><span class="track"></span>בלי נחשים מתחרים</label>
+      </div>
+    </div>
+
+    <!-- World map: a scrolling path from the first world (bottom) up to the last -->
+    <div id="map" class="overlay">
+      <div id="map-scroll"></div>
+      <!-- Top: where you are and how many stars. Bottom: the buttons. -->
+      <div id="map-top" class="map-bar">
+        <h1 class="map-title">מפת העולמות</h1>
+        <div id="map-stars" aria-label="כוכבים"><span id="map-player"></span><span class="star">★</span><span id="map-star-count">0</span></div>
+      </div>
+      <div id="map-bottom" class="map-bar">
+        <button id="map-back" class="pill-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 11.2h2.7V21h5v-6h3.6v6h5v-9.8h2.7z" fill="currentColor"/></svg>לדף הבית</button>
+        <button id="map-parents" class="pill-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="3" fill="currentColor"/></svg>הורים</button>
+      </div>
+    </div>
+
+    <!-- Who is playing: several children can share one tablet -->
+    <div id="who" class="overlay">
+      <div class="card who-card">
+        <button id="who-close" class="icon-btn parents-x" aria-label="סגירה">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </button>
+        <h1 id="who-title">מי משחק?</h1>
+        <div id="who-grid"></div>
+        <div id="who-form">
+          <input id="who-name" type="text" maxlength="14" autocomplete="off" aria-label="שם" />
+          <div class="btn-row">
+            <button type="button" id="who-create" class="big-btn">בואו נשחק</button>
+            <button type="button" id="who-cancel" class="big-btn secondary">חזרה</button>
+          </div>
+          <p id="who-msg" class="small" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parent area: an adult question first, then the child's name, a report and a reset -->
+    <div id="parents" class="overlay">
+      <div class="card parents-card">
+        <button id="parents-close" class="icon-btn parents-x" aria-label="סגירה">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </button>
+        <h1>אזור הורים</h1>
+        <div id="parents-gate">
+          <p>כדי להיכנס, פתרו את התרגיל:</p>
+          <div id="parents-gate-q" dir="ltr"></div>
+          <input id="parents-gate-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" dir="ltr" aria-label="תשובה" />
+          <div id="parents-keypad" dir="ltr"></div>
+          <button id="parents-gate-go" class="big-btn">כניסה</button>
+          <p id="parents-gate-msg" class="small"></p>
+        </div>
+        <div id="parents-main" style="display:none">
+          <div id="parents-kids"></div>
+          <div class="p-field"><label for="parents-name">שם הילד/ה</label><input id="parents-name" type="text" maxlength="14" placeholder="לא חובה" /><button id="parents-save" class="big-btn p-save">שמירה</button></div>
+          <div id="parents-report"></div>
+          <button id="parents-reset" class="link-btn danger">איפוס התקדמות ונתונים</button>
+          <button id="parents-delete" class="link-btn danger">מחיקת הפרופיל</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="paused" class="overlay">
+      <div class="card">
+        <h1>הפסקה</h1>
+        <button id="resume-btn" class="big-btn">ממשיכים</button>
+        <button id="home-btn" class="big-btn secondary">למסך הראשי</button>
+      </div>
+    </div>
+
+    <div id="summary" class="overlay">
+      <div class="card">
+        <h1 id="summary-title">כל הכבוד!</h1>
+        <div id="summary-stars" aria-label="כוכבים"></div>
+        <p id="summary-text"></p>
+        <p id="summary-length"></p>
+        <p id="summary-gate"></p>
+        <div id="summary-hard">
+          <div class="hard-title">התרגיל שהיה קשה</div>
+          <div id="summary-hard-ex" dir="ltr"></div>
+          <div id="summary-hard-sol"></div>
+        </div>
+        <div class="btn-row">
+          <button id="next-btn" class="big-btn">לשלב הבא</button>
+          <button id="again-btn" class="big-btn secondary">עוד סיבוב</button>
+          <button id="to-map-btn" class="big-btn secondary">למפה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
