@@ -128,18 +128,26 @@ function wholes(count: number, parts: number) {
   return svg(W, 2 * r + 4, body);
 }
 
-/** A bar of ten tenths; each box is 0.1. */
+/** Chocolate bars of ten squares; each square is 0.1. A second bar shows what is past 1 (1.2 = a full bar and 2 squares). */
 function tenths(a: number, b: number, op: '+' | '-') {
-  const w = 24, g = 3;
+  const w = 24, g = 3, pad = 4, rowH = 26 + pad * 2, gap = 6;
+  const top = op === '+' ? a + b : a;
+  const rows = top > 10 ? 2 : 1;
+  const EMPTY = '#E3C7AE';
   let body = '';
-  for (let i = 0; i < 10; i++) {
-    let fill = OFF, o = 1;
-    if (op === '+') fill = i < a ? A : i < a + b ? B : OFF;
-    else if (i < a - b) fill = A;
-    else if (i < a) { fill = B; o = 0.35; }
-    body += rect(i * (w + g), 0, w, 26, fill, 5, o);
+  for (let r = 0; r < rows; r++) {
+    const y0 = r * (rowH + gap);
+    body += rect(0, y0, 10 * (w + g) - g + pad * 2, rowH, '#C6A084', 8);
+    for (let k = 0; k < 10; k++) {
+      const i = r * 10 + k;
+      let fill = EMPTY, o = 1;
+      if (op === '+') fill = i < a ? A : i < a + b ? B : EMPTY;
+      else if (i < a - b) fill = A;
+      else if (i < a) { fill = B; o = 0.35; }
+      body += rect(pad + k * (w + g), y0 + pad, w, 26, fill, 5, o);
+    }
   }
-  return svg(10 * (w + g) - g, 26, body);
+  return svg(10 * (w + g) - g + pad * 2, rows * rowH + (rows - 1) * gap, body);
 }
 
 export function renderVisual(v: Visual): string {

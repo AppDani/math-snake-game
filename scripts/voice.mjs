@@ -26,6 +26,8 @@ function collectLines() {
   const lines = new Set(['כמעט! נסו שוב']);
   // Prof. Turtle's facts about the planets.
   for (const [, fact] of readFileSync('src/scenes/GameScene.ts', 'utf8').matchAll(/fact: '([^']+)'/g)) lines.add(fact);
+  // Prof. Turtle's welcome in Land of Sweets.
+  for (const [, line] of readFileSync('src/scenes/GameScene.ts', 'utf8').matchAll(/WELCOME_DECIMALS = '([^']+)'/g)) lines.add(line);
   const add = (e) => [e.spoken, e.praise, e.solution].forEach((t) => lines.add(t));
   for (let i = 0; i < 60000; i++) {
     const level = 1 + (i % 3);

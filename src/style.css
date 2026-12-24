@@ -164,6 +164,13 @@ button { font-family: inherit; cursor: pointer; border: 0; }
 .wnode.locked .wnum { background: var(--panel); color: var(--text2); }
 .wnode .wlock { width: calc(6.2 * var(--m)); height: calc(6.2 * var(--m)); border-radius: 50%; background: var(--surf); color: var(--text2); display: flex; align-items: center; justify-content: center; }
 .wnode .wlock svg { width: calc(3 * var(--m)); height: calc(3 * var(--m)); }
+.wgift { position: absolute; left: 50%; top: 0; width: calc(15.6 * var(--m)); height: calc(15.6 * var(--m)); transform: translateX(-50%); pointer-events: none; z-index: 1; }
+.wnode .wnum { z-index: 2; }
+.wgift .bands { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wgift .bow { position: absolute; left: 50%; top: calc(-3.1 * var(--m)); width: calc(8.4 * var(--m)); transform: translateX(-50%); }
+.wnode.open-gift .wgift .bow { top: calc(-2.2 * var(--m)); left: 80%; width: calc(6.6 * var(--m)); transform: translateX(-50%) rotate(20deg); }
+.wgift .wlock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.wgift .confetti { position: absolute; inset: calc(-3 * var(--m)); width: calc(100% + 6 * var(--m)); height: calc(100% + 6 * var(--m)); }
 .wnode.soon:not(.locked) .wdisc { filter: saturate(0.55); }
 
 /* Level stones */

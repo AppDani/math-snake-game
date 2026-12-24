@@ -23,8 +23,22 @@ const STONES = [
   { r: '53% 47% 46% 54% / 45% 52% 48% 55%', t: -8 },
 ];
 
-/** The ground a world shows on the map: its own tile, unless it has none of its own yet (mapTile: null). */
-const groundOf = (w: (typeof WORLDS)[number]) => (w.mapTile === null ? undefined : (w.mapTile ?? w.play?.tile));
+/** The ground a world shows on the map: its own tile. */
+const groundOf = (w: (typeof WORLDS)[number]) => w.play?.tile;
+
+// The bonus world is a gift until it opens: ribbon and bow on the disc, then a bow and sprinkles.
+const BOW = `<svg class="bow" viewBox="0 0 100 64" aria-hidden="true">
+  <path d="M48 30 C30 4 6 6 8 24 C10 40 30 40 48 32Z" fill="#A85A7A"/><path d="M52 30 C70 4 94 6 92 24 C90 40 70 40 52 32Z" fill="#A85A7A"/>
+  <path d="M44 30 C32 16 18 16 18 24 C18 32 32 33 44 31Z" fill="#C9839C"/><path d="M56 30 C68 16 82 16 82 24 C82 32 68 33 56 31Z" fill="#C9839C"/>
+  <path d="M45 34 L34 60 L42 57 L47 62 L50 36Z" fill="#A85A7A"/><path d="M55 34 L66 60 L58 57 L53 62 L50 36Z" fill="#A85A7A"/>
+  <rect x="41" y="23" width="18" height="16" rx="7" fill="#8E4A66"/></svg>`;
+const BANDS = `<svg class="bands" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="giftclip"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+  <g clip-path="url(#giftclip)"><rect x="42" y="0" width="16" height="100" fill="#A85A7A"/><rect x="0" y="42" width="100" height="16" fill="#A85A7A"/>
+  <rect x="45" y="0" width="3" height="100" fill="#C9839C"/><rect x="0" y="45" width="100" height="3" fill="#C9839C"/></g></svg>`;
+const SPRINKLES = ((C: string[]) => `<svg class="confetti" viewBox="0 0 100 100" aria-hidden="true">${
+  [[8, 30, 30], [4, 58, -40], [14, 84, 70], [92, 22, -20], [97, 52, 50], [88, 82, -60], [30, 2, 80], [70, 3, 10], [22, 96, -10], [78, 97, 35]]
+    .map(([x, y, r], i) => `<rect x="${x - 3.5}" y="${y - 1.4}" width="7" height="2.8" rx="1.4" fill="${C[i % C.length]}" transform="rotate(${r} ${x} ${y})"/>`).join('')
+}</svg>`)(['#FFF7F0', '#A8D6C2', '#C9B9E2', '#B3D2EA', '#DE8FA0', '#E9A3B1']);
 
 interface Node {
   x: number;
@@ -118,7 +132,6 @@ export function renderMap(root: HTMLElement, colorKey: string, onPlay: (worldId:
       band.style.webkitMaskImage = fade;
     }
     if (tile) band.style.backgroundImage = `url(assets/tiles/${tile}_tile.webp)`;
-    else band.style.backgroundColor = '#EAE2F1'; // the bonus world has no ground tile yet
     if (!isWorldUnlocked(w.id)) band.classList.add('dim');
     canvas.appendChild(band);
   });
@@ -161,11 +174,16 @@ export function renderMap(root: HTMLElement, colorKey: string, onPlay: (worldId:
       const disc = tile ? `style="background-image:url(assets/tiles/${tile}_tile.webp)"` : 'style="background-color:#D9CCE6"';
       const max = LEVELS_PER_WORLD * 3;
       el.innerHTML = `
-        <div class="wdisc" ${disc}>${open ? '' : `<span class="wlock">${LOCK}</span>`}</div>
+        <div class="wdisc" ${disc}>${open || w.bonus ? '' : `<span class="wlock">${LOCK}</span>`}</div>
         <div class="wnum">${w.label ?? n.worldIndex + 1}</div>
         <div class="wsign"><div class="wname">${w.name}</div><div class="wpost"></div></div>
         ${open && w.playable ? `<div class="wcount"><span>★</span> ${worldStars(w.id)}/${max}</div>` : ''}
         ${open && !w.playable ? '<div class="wcount">בקרוב</div>' : ''}`;
+      // The gift sits outside .wdisc, which is greyed while locked: the ribbon keeps its colour.
+      if (w.bonus) {
+        el.classList.toggle('open-gift', open);
+        el.insertAdjacentHTML('afterbegin', `<div class="wgift">${open ? SPRINKLES + BOW : BANDS + BOW + `<span class="wlock">${LOCK}</span>`}</div>`);
+      }
       el.setAttribute('aria-label', `${w.name}${open ? '' : ', נעול'}`);
       el.onclick = () => {
         if (!open) return toast(root, closedWorldMessage(n.worldIndex));
