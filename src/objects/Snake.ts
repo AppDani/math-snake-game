@@ -5,7 +5,7 @@ import { BOOST, COLORS, SNAKE } from '../config';
 // The head turns gradually toward a target (limited turn rate) and moves forward.
 // The body follows the exact path the head took (a trail of points spaced evenly),
 // and is drawn as overlapping circles, which gives a smooth round tube with no corners.
-export type Accessory = 'crown' | 'hat' | 'hardhat' | 'leaves' | 'helmet' | 'antenna';
+export type Accessory = 'crown' | 'hat' | 'hardhat' | 'leaves' | 'helmet' | 'antenna' | 'donut';
 export type Pattern = 'stripes' | 'dots' | 'rainbow';
 const RAINBOW = [0xc6847e, 0xccae72, 0x7e9672, 0x728ca2, 0x8a7ea2];
 
@@ -294,6 +294,21 @@ export class Snake {
         const c = at(r * 0.15, 0);
         f.lineStyle(r * 0.14, col, 1).strokeCircle(c.x, c.y, r * 1.4);
         ellipse(-r * 0.3, -r * 0.8, r * 0.22, r * 0.12, 0xffffff, 0.7);
+        break;
+      }
+      case 'donut': { // a frosted donut worn like a crown: dough ring, frosting (accColor), sprinkles; the head shows through the hole
+        const cx = -r * 0.45;
+        ellipse(cx, 0, r * 0.8, r * 0.8, 0xe0ae7e);         // dough
+        ellipse(cx, 0, r * 0.68, r * 0.68, col);            // frosting
+        ellipse(cx, 0, r * 0.3, r * 0.3, 0xe0ae7e);         // inner dough edge
+        ellipse(cx, 0, r * 0.22, r * 0.22, this.bodyColor); // the hole
+        const sprinkles = [0xfff8ee, 0xa8d6c2, 0xb3d2ea, 0xc9b9e2];
+        for (let k = 0; k < 9; k++) {
+          const t = (k / 9) * Math.PI * 2 + 0.3, d = r * (k % 2 ? 0.52 : 0.42), q = t + 1.2 + k;
+          const a = at(cx + Math.cos(t) * d, Math.sin(t) * d);
+          const b = at(cx + Math.cos(t) * d + Math.cos(q) * r * 0.14, Math.sin(t) * d + Math.sin(q) * r * 0.14);
+          f.lineStyle(r * 0.08, sprinkles[k % 4], 1).lineBetween(a.x, a.y, b.x, b.y);
+        }
         break;
       }
       case 'antenna':

@@ -32,6 +32,11 @@ export class AnswerBall extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
+  /** The shadow colour follows the ground the ball lies on (green is wrong on pink frosting). */
+  setShadow(color: number) {
+    this.shadow.setFillStyle(color, 0.35);
+  }
+
   show(choice: Choice, x: number, y: number) {
     this.choice = choice;
     this.eaten = false;

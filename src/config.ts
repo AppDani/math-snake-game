@@ -89,6 +89,7 @@ export interface WorldPlay {
   arrows: boolean;         // edge-of-screen arrows toward balls you can't see
   minimap: boolean;        // small map in the corner
   planets?: boolean;       // space landmarks with facts from Prof. Turtle
+  ballShadow?: number;     // colour of the answer balls' shadow on this ground (default COLORS.orbShadow)
 }
 
 export interface World {
@@ -100,7 +101,7 @@ export interface World {
   playable: boolean;
   play?: WorldPlay;
   label?: string; // text instead of a number (bonus world)
-  mapTile?: string | null; // ground shown on the world map; default is play.tile, null = plain colour
+  bonus?: boolean; // the bonus world: on the map its disc is a gift (ribbon and bow) until it opens
 }
 
 // The bots. They only compete for answers: they never chase the child and never collide.
@@ -141,7 +142,7 @@ export const BOSSES: Record<string, BotStyle> = {
   jungle: boss('מלכת הג׳ונגל', true, 0x4e7f5a, 0x9cc49a, 'leaves', 0x7fb069),
   sea: boss('מלכת האלמוגים', true, 0x3f7fa6, 0xf6a6ae, 'leaves', 0xf08a9a),
   space: boss('האסטרונאוט', false, 0x6b5fa0, 0xb4a8d6, 'helmet', 0xe9b949),
-  decimals: boss('הפרופסור העשרוני', false, 0x8a6a9e, 0xc9b3d8, 'antenna', 0xe9b949),
+  decimals: boss('נסיכת השוקולד', true, 0x7b5a49, 0xbfe3cf, 'donut', 0xe98fa6),
 };
 
 const SCREEN = { w: GAME_W, h: GAME_H };
@@ -158,10 +159,8 @@ export const WORLDS: World[] = [
     play: { tile: 'sea', w: SCREEN.w * 3, h: SCREEN.h * 3, topic: 'fractions', sort: 'half', bots: ['nahshush', 'zriza', 'daykan'], spread: 1, arrows: true, minimap: true } },
   { id: 'space', name: 'החלל', color: '#6B5FA0', x: 760, y: 154, playable: true,
     play: { tile: 'space', w: SCREEN.w * 4, h: SCREEN.h * 4, topic: 'mixed', sort: 'greater', bots: ['zriza', 'daykan', 'nahshush'], spread: 0.6, arrows: true, minimap: true, planets: true } },
-  { id: 'decimals', name: 'מעבדת העשרוניים', color: '#8A6A9E', x: 1010, y: 244, playable: true, label: '0.5',
-    // No tile of its own yet: borrows the garden background (the world is one screen).
-    mapTile: null,
-    play: { tile: 'garden', w: SCREEN.w, h: SCREEN.h, topic: 'decimals', sort: null, bots: ['daykan', 'zriza'], spread: 0, arrows: false, minimap: false } },
+  { id: 'decimals', name: 'ארץ הממתקים', color: '#A85A7A', x: 1010, y: 244, playable: true, label: '0.5', bonus: true,
+    play: { tile: 'candy', w: SCREEN.w * 2, h: SCREEN.h * 2, topic: 'decimals', sort: null, bots: ['daykan', 'zriza'], spread: 0.3, arrows: true, minimap: false, ballShadow: 0x8c5f63 } },
 ];
 
 // Snake colours: [body, belly]

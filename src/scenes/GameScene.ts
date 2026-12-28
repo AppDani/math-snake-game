@@ -15,6 +15,9 @@ import { store } from '../store';
 
 // One scene plays every world. A world decides its size (one screen, or several with a following
 // camera), its exercise range, whether there are sorting rounds, and whether a slow bot competes.
+/** Prof. Turtle's welcome in Land of Sweets (level 1). Has no recorded clip yet: the browser voice reads it. */
+const WELCOME_DECIMALS = 'ברוכים הבאים לארץ הממתקים! בטבלת שוקולד יש 10 קוביות, וכל קובייה היא 0.1';
+
 export class GameScene extends Phaser.Scene {
   private snake?: Snake;
   private bots: Bot[] = [];
@@ -220,8 +223,18 @@ export class GameScene extends Phaser.Scene {
     hud.setProgress(0, this.tuning.exercises, this.levelNo);
     const bossName = this.levelNo === BOSS_LEVEL && store.get('calm') !== '1' ? BOSSES[this.world.id]?.name : undefined;
     hud.flash('ok', bossName ? `${bossName} מחכה לכם!` : this.levelNo === BOSS_LEVEL ? `${this.world.name} · הבוס! בהצלחה` : `${this.world.name} · שלב ${this.levelNo}`);
+    this.balls.forEach((b) => b.setShadow(play.ballShadow ?? COLORS.orbShadow));
     this.running = true;
+    // The bonus world's first level opens with Prof. Turtle: a chocolate bar has 10 squares, each is 0.1.
+    // The line is spoken first so the first question (speakNext) waits for it; the hint is shown after
+    // nextExercise(), which hides any old hint.
+    const welcome = this.world.bonus && this.levelNo === 1 ? WELCOME_DECIMALS : undefined;
+    if (welcome) hud.speak(welcome);
     this.nextExercise();
+    if (welcome) {
+      hud.showHint(welcome, false, 'פרופ׳ צב: ', { kind: 'tenths', a: 1, b: 0, op: '+' });
+      this.time.delayedCall(6500, () => this.mistakesThisExercise < 2 && hud.hideHint());
+    }
   }
 
   private nextExercise() {

@@ -157,7 +157,7 @@ function build(count: number, opts: ExerciseOptions): Exercise {
     // Division appears more often on every level.
     case 'timesdiv': return Math.random() < [0.8, 0.6, 0.45][level - 1] ? makeTimes(count, [2, 3, 4, 5, 6, 7, 8, 9, 10]) : makeDivision(count);
     case 'fractions': return makeFractions(count, level);
-    case 'decimals': return makeDecimals(count);
+    case 'decimals': return makeDecimals(count, level);
   }
 }
 
@@ -466,29 +466,38 @@ function makeFractionCount(count: number): Exercise {
 
 // ---------- decimals (bonus world) ----------
 
-function makeDecimals(count: number): Exercise {
-  const op: '+' | '-' = Math.random() < 0.6 ? '+' : '-';
+// Land of Sweets: sums in tenths (a chocolate bar has 10 squares, each is 0.1).
+// Level 1: adding, and the answer is at most 1 (0.3 + 0.4). Level 2: adding and taking away, still within 1.
+// Level 3 (and the boss): crossing 1 (0.7 + 0.5 = 1.2, 1.3 - 0.6 = 0.7).
+function makeDecimals(count: number, level: 1 | 2 | 3 = 2): Exercise {
+  const op: '+' | '-' = level === 1 ? '+' : Math.random() < (level === 2 ? 0.6 : 0.55) ? '+' : '-';
   let at: number, bt: number; // in tenths
-  if (op === '+') {
+  if (level === 1) {
     at = rnd(1, 8);
-    bt = rnd(1, 9 - at);
+    bt = rnd(1, 10 - at);
+  } else if (level === 2) {
+    if (op === '+') { at = rnd(1, 8); bt = rnd(1, 10 - at); }
+    else { at = rnd(3, 10); bt = rnd(1, at - 1); }
+  } else if (op === '+') {
+    at = rnd(2, 9);
+    bt = rnd(Math.max(1, 11 - at), 9); // the sum is more than 1, at most 1.8
   } else {
-    at = rnd(3, 9);
-    bt = rnd(1, at - 1);
+    at = rnd(11, 17);
+    bt = rnd(at - 9, 9); // the answer is less than 1 and at least 0.1, so the take-away crosses 1
   }
   const a = at / 10, b = bt / 10;
   const ansT = op === '+' ? at + bt : at - bt;
   const answer = ansT / 10;
 
   const pool: Choice[] = [];
-  const add = (v: number, mistake: Mistake) => v > 0 && v < 2 && pool.push({ value: Math.round(v * 100) / 100, correct: false, mistake });
+  const add = (v: number, mistake: Mistake) => v > 0 && v < 20 && pool.push({ value: Math.round(v * 100) / 100, correct: false, mistake });
   add((ansT + 1) / 10, 'count-off-by-one');
   add((ansT - 1) / 10, 'count-off-by-one');
   add(op === '+' ? Math.abs(at - bt) / 10 : (at + bt) / 10, 'wrong-operation');
   add(ansT / 100, 'decimal-place'); // 0.07 instead of 0.7
   if (op === '+') add(Number(`0.${at}${bt}`), 'digits-joined'); // 0.34
   add(ansT, 'decimal-place'); // 7 instead of 0.7
-  const choices = buildChoices(count, answer, pool, () => ({ value: rnd(1, 15) / 10, correct: false, mistake: 'count-off-by-one' }), fmtDec);
+  const choices = buildChoices(count, answer, pool, () => ({ value: rnd(1, level === 3 ? 19 : 12) / 10, correct: false, mistake: 'count-off-by-one' }), fmtDec);
 
   const opWord = op === '+' ? 'ועוד' : 'פחות';
   const sym = op === '+' ? '+' : '−';
@@ -497,7 +506,7 @@ function makeDecimals(count: number): Exercise {
     kind: 'eat', needed: 1, rtl: false,
     text: `${fmtDec(a)} ${sym} ${fmtDec(b)} = ?`,
     spoken: `כמה זה ${heDec(a)} ${opWord} ${heDec(b)}?`,
-    hint: `${at} עשיריות ${opWord} ${bt} עשיריות. כמה עשיריות יוצא? כל עשירית היא 0.1.`,
+    hint: `${at} עשיריות ${opWord} ${bt} עשיריות. כמה עשיריות יוצא? כל עשירית היא 0.1${at > 10 || ansT > 10 ? ', ו-10 עשיריות הן שלם אחד' : ''}.`,
     solution,
     visual: { kind: 'tenths', a: at, b: bt, op },
     okText: `${fmtDec(a)} ${sym} ${fmtDec(b)} = ${fmtDec(answer)}`,
